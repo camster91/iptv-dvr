@@ -1,0 +1,56 @@
+// The screens behind care-live.py: settles two recordings, tries the main account as its own backup, and reads the wording.
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+const {origin, username, password, shots, secret, upstream, main} = JSON.parse(readFileSync(0, 'utf8'));
+const {chromium} = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE);
+const browser = await chromium.launch({headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+const need = (ok, what) => { if (!ok) throw new Error(what); };
+try {
+  const context = await browser.newContext({viewport: {width: 1280, height: 900}, locale: 'en-CA', timezoneId: 'America/Toronto'});
+  context.setDefaultTimeout(8000);
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('dialog', dialog => dialog.accept());
+  await page.goto(origin);
+  await page.locator('input[name=username]').fill(username);
+  await page.locator('input[name=password]').fill(password);
+  await page.locator('form button').first().click();
+  await page.locator('#dvr-main').waitFor({timeout: 15000});
+  const look = async name => {
+    const text = await page.locator('body').innerText();
+    need(!text.includes(secret) && !text.includes(upstream), name + ' shows a link');
+    need(!/undefined|NaN|\[object|backup-provider-|much-shorter/.test(text), name + ' shows a code');
+    await page.screenshot({path: join(shots, `care-${name}.png`), fullPage: true});
+  };
+  await page.goto(origin + '/recordings');
+  const flags = page.locator('.my-flags');
+  await flags.getByText('Recordings to check').waitFor();
+  await look('flags');
+  const short = flags.locator('.list-row', {hasText: 'Half a Game'}), other = flags.locator('.list-row', {hasText: 'The Quiz'});
+  need(await short.getByRole('button', {name: 'Wrong show'}).count() === 0, 'a short recording is asked about as the wrong show');
+  await short.getByRole('button', {name: 'It’s fine'}).click();
+  await flags.getByText('Half a Game is marked as fine.').waitFor();
+  await other.getByRole('button', {name: 'Wrong show'}).click();
+  await flags.getByText('The Quiz is marked as the wrong show.').waitFor();
+  await page.goto(origin + '/settings');
+  const spare = page.locator('section.panel', {hasText: 'Backup provider: Spare'});
+  await spare.locator('summary').click();
+  await spare.getByLabel('Playlist link').fill(main);
+  await spare.getByRole('button', {name: 'Save backup provider'}).click();
+  await spare.getByText('That’s the same account as your main provider.').waitFor();
+  const marks = page.getByLabel('Mark ads instead of cutting them out');
+  need(!await marks.isChecked() && await page.getByLabel('Send one line every morning').isChecked(), 'the new helpers start out the wrong way round');
+  await marks.click();
+  await page.getByText('Saved.').waitFor();
+  need(await marks.isChecked(), 'marking ads could not be switched on');
+  await page.getByText('Backup TV guides (1)').click();
+  await page.waitForTimeout(400);
+  await look('settings');
+  await page.goto(origin + '/health');
+  await page.getByText('Looking after itself').waitFor();
+  await page.getByText(/DVR: .*booked for the next\./).waitFor();
+  await page.waitForTimeout(800);
+  await look('status');
+  need(errors.length === 0, errors.join('\n'));
+} finally { await browser.close(); }

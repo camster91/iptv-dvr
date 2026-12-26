@@ -1,0 +1,24 @@
+[Unit]
+Description=IPTV DVR
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=iptv-dvr
+Group=iptv-dvr
+# Files others may read, so Plex can play them. The data folder closes itself.
+UMask=0022
+Environment=DVR_STATE_ROOT=/var/lib/iptv-dvr
+# Used until another folder is chosen on the Settings page.
+Environment=XDG_VIDEOS_DIR=/srv/iptv-dvr
+ExecStart=/opt/iptv-dvr/Dvr.Host
+WorkingDirectory=/opt/iptv-dvr
+Restart=always
+RestartSec=5
+TimeoutStopSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=true
+
+[Install]
+WantedBy=multi-user.target

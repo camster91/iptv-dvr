@@ -1,0 +1,41 @@
+
+
+.core-find .find-airing { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; padding: 16px 18px; }
+.core-find .find-airing h3 { margin: 0; }
+.core-find .find-airtime, .core-find .find-back { color: var(--accent); }
+.core-find .find-result { background: var(--paper); border: 1px solid var(--line); }
+.core-find .find-result:hover, .core-find .find-result:focus-visible { background: var(--raised); }
+.core-find .find-feed-options { min-width: 0; padding: 12px; }
+.core-find .find-feed-options .core-choice {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.core-find .find-feed-options .core-choice[data-selected="true"] { border-color: var(--accent); background: var(--soft); }
+.core-find .review-padding { display: flex; flex-wrap: wrap; gap: 12px; }
+.find-recents {
+  margin-block: 0.75rem 1rem;
+}
+
+.find-recents .core-actions {
+  margin-top: 0.5rem;
+}
+
+.core-find .find-airing { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px 20px; }
+.core-find .find-airing > div:first-child { flex: 1 1 260px; min-width: 0; }
+.core-find .find-airing-open { padding: 0; border: 0; background: none; color: var(--ink); font-weight: 700; text-align: start; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.record-button { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.record-button p { margin: 0; }
+.airing-actions, .series-offer { display: flex; flex-wrap: wrap; align-items: start; gap: 10px; margin-block: 14px; }
+.series-offer p { margin: 0; align-self: center; }
+.airing-actions > p { margin: 0; align-self: center; }
+.booked-mark { color: #ff8a80; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.booking-times fieldset { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+.booking-times input { max-width: 120px; }
+.core-find .find-back { margin-bottom: 14px; }
+.core-find h2 { margin: 4px 0; font-size: 1.5rem; }
+.core-find .programme-details p { margin: 4px 0; }
+.core-find .find-airing > div:first-child > p { margin: 4px 0; }
+.core-shell .record-button button { min-height: 44px; }

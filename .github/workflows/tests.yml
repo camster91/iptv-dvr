@@ -1,0 +1,66 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Web pages
+        working-directory: ui
+        run: npm ci --no-audit --no-fund && npm run build
+
+      - name: ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - name: ffmpeg (Windows, the one that goes in the download)
+        if: runner.os == 'Windows'
+        run: |
+          SKIP_UI=1 packaging/build.sh win-x64
+          echo "DVR_TEST_MEDIA_TOOLS=$(cygpath -w "$PWD/dist/work/win-x64/iptv-dvr/tools/ffmpeg")" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: dotnet build tests/Dvr.Tests -c Release
+      - name: Tests
+        run: dotnet run --project tests/Dvr.Tests -c Release --no-build
+      - name: Tests with the database library of the other systems
+        if: runner.os == 'Windows'
+        env:
+          DVR_SQLITE: bundled
+        run: dotnet run --project tests/Dvr.Tests -c Release --no-build
+      - name: First start
+        run: |
+          python3 --version >/dev/null 2>&1 && py=python3 || py=python
+          "$py" packaging/try.py src/Dvr.Host/bin/Release/net10.0

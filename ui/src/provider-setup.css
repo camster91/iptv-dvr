@@ -1,0 +1,36 @@
+.provider-setup { min-width: 0; }
+.provider-setup form, .provider-setup fieldset { min-width: 0; }
+.provider-setup input:not([type="checkbox"]), .provider-setup select, .provider-setup form > fieldset > button {
+  width: 100%; min-width: 0; max-width: 100%; min-height: 44px;
+}
+.provider-setup input, .provider-setup select { font-size: 16px; }
+.provider-setup select {
+  display: block; margin-top: 7px; padding: 12px; border: 1px solid var(--line);
+  border-radius: 7px; background: var(--paper); color: var(--ink); font-family: inherit;
+}
+.provider-setup select:focus-visible, .provider-advanced summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+.provider-setup button { min-height: 44px; margin-top: 12px; white-space: normal; }
+.provider-link-state { margin: 7px 0 16px; font-size: 13px; }
+.provider-advanced { margin-top: 18px; border-top: 1px solid var(--line); }
+.provider-advanced summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-weight: 600; }
+.provider-advanced label:has(input[type="checkbox"]) { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.provider-advanced input[type="checkbox"] { flex: 0 0 auto; }
+.provider-advanced p, .provider-feedback { overflow-wrap: anywhere; }
+.provider-feedback { padding: 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--canvas); }
+@media (max-width: 700px) {
+  .provider-setup { padding: 18px; }
+  .settings .channel-editor fieldset { grid-template-columns: minmax(0, 1fr); }
+  .settings .channel-editor button { width: 100%; }
+}
+
+.provider-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.provider-picker button { display: grid; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; min-width: 0; }
+.provider-picker button strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.provider-picker button span { font-size: 12px; opacity: .8; }
+.provider-picker button[aria-checked="true"] { outline: 2px solid #3b82f6; background: rgba(59,130,246,.15); }
+.provider-picker button[data-state="on"] span { color: #4ade80; }
+.provider-picker button[data-state="missing"] span { color: #fbbf24; }
+.provider-picker button[data-state="new"] { border-style: dashed; }
+.provider-toggle { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-weight: 500; }
+.provider-how { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
+.provider-how [aria-pressed="true"] { outline: 2px solid var(--my-focus, currentColor); }

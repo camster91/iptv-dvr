@@ -1,0 +1,10 @@
+node_modules/
+bin/
+obj/
+wwwroot/assets/
+__pycache__/
+.packages/
+dist/
+*.tsbuildinfo
+ui/vite.config.js
+ui/vite.config.d.ts

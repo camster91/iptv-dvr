@@ -1,0 +1,11 @@
+.git
+.scratch
+.packages
+.superpowers
+dist
+docs
+tests
+**/bin
+**/obj
+**/node_modules
+src/Dvr.Host/wwwroot/assets

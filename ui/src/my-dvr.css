@@ -1,0 +1,195 @@
+:root {
+  --my-canvas: #040e21;
+  --my-panel: #0a1b35;
+  --my-raised: #112848;
+  --my-line: #284369;
+  --my-ink: #f3f8ff;
+  --my-muted: #aec2db;
+  --my-blue: #0054e8;
+  --my-focus: #57e6ff;
+  --my-recording: #ff646d;
+  --my-warning: #ffc56e;
+  --my-connected: #58e6be;
+}
+body:has(.core-shell), .core-shell {
+  --canvas: var(--my-canvas); --sidebar: var(--my-canvas);
+  --paper: var(--my-panel); --raised: var(--my-raised); --soft: var(--my-raised);
+  --line: var(--my-line); --ink: var(--my-ink); --muted: var(--my-muted);
+  --accent: var(--my-focus); --accent-ink: var(--my-canvas);
+  --red: var(--my-recording); --amber: var(--my-warning); --green: var(--my-connected);
+  background: var(--canvas); color: var(--ink);
+  font: 16px/1.45 Inter, "Segoe UI", system-ui, sans-serif;
+}
+.shell.core-shell { display: block; min-height: 100dvh; }
+.core-shell .dvr-rail {
+  display: flex; align-items: center; gap: clamp(24px, 5vw, 72px);
+  position: relative; inset: auto; width: auto; height: auto;
+  padding: 28px clamp(20px, 3.9vw, 80px); border: 0; background: var(--canvas);
+}
+.core-shell .dvr-rail .brand { display: flex; align-items: center; gap: 10px; margin: 0; white-space: nowrap; }
+.core-shell .dvr-rail nav, .core-shell .my-section-tabs { display: flex; align-items: center; gap: 8px; }
+.core-shell .dvr-rail nav button, .core-shell .my-section-tabs button { background: transparent; border-color: transparent; color: var(--muted); min-width: 84px; }
+.core-shell .dvr-rail nav [aria-current], .core-shell .my-section-tabs [aria-current] { color: var(--ink); background: var(--paper); }
+.core-shell .dvr-more { margin: 0 0 0 auto; }
+.core-shell .dvr-more summary { list-style: none; text-align: center; padding-inline: 12px; font-weight: 700; }
+.core-shell .dvr-more[open] .core-secondary {
+  position: absolute; z-index: 10; right: clamp(20px, 3.9vw, 80px); min-width: 200px;
+  display: grid; gap: 6px; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+}
+.core-shell main { max-width: 1920px; padding: 14px clamp(20px, 3.9vw, 80px) 64px; }
+.core-shell h1 { font-size: clamp(28px, 3.35vw, 40px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.02em; }
+.core-shell button.primary { background: var(--my-blue); color: var(--my-ink); border-color: transparent; }
+.core-shell button.primary:hover:not(:disabled) { background: #1766f5; border-color: transparent; }
+.core-shell :focus-visible, .core-shell.tv-mode :focus { outline: 3px solid var(--my-focus); outline-offset: 3px; box-shadow: none; }
+.core-shell .core-find, .core-shell .core-library { max-width: none; }
+.core-shell .settings, .core-shell .my-advanced-settings { max-width: 760px; }
+.my-section-tabs { margin-bottom: 20px; }
+.my-section-heading + p { color: var(--muted); margin: 0; }
+.my-channel-mark {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--raised);
+  color: var(--my-muted); font-size: .85rem; font-weight: 700;
+}
+/* List or Grid is offered at every size; the "Now and next" choice is only needed on a phone. */
+.my-home > section { margin-block: 26px; }
+.my-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.my-section-heading h2 { font-size: clamp(19px, 2.2vw, 28px); }
+.my-card-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.my-card-rail button { display: grid; gap: 5px; text-align: left; padding: 14px; min-width: 0; overflow: hidden; }
+.my-card-rail button > strong, .my-card-rail button > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-home, .my-home > section { min-width: 0; }
+.my-card-rail button > span:last-child { color: var(--muted); font-weight: 400; font-size: .88em; }
+.core-shell .library-status[data-tone="active"] { background: var(--raised); color: var(--my-connected); }
+.core-shell .library-status[data-tone="attention"] { background: var(--raised); color: var(--my-warning); }
+.core-shell .library-status[data-tone="failed"] { background: var(--raised); color: var(--my-recording); }
+@media (max-width: 700px) {
+  .core-shell .dvr-rail { display: flex; padding: 10px 20px; }
+  .core-shell .dvr-rail .dvr-more { margin-left: auto; }
+  .core-shell .dvr-rail nav {
+    position: fixed; inset: auto 0 0; z-index: 9; justify-content: space-evenly;
+    padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--canvas);
+  }
+  .core-shell .dvr-rail nav button { flex: 1; min-width: 0; min-height: 44px; font-size: 14px; }
+  .core-shell main { padding: 16px 20px calc(84px + env(safe-area-inset-bottom)); }
+  .my-card-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .core-shell, .core-shell main { max-width: 100vw; overflow-x: clip; }
+  .core-shell .dvr-rail { min-width: 0; max-width: 100vw; box-sizing: border-box; }
+}
+.core-shell.tv-mode { font-size: clamp(17px, 1.25vw, 24px); }
+.core-shell.tv-mode h1 { font-size: clamp(36px, 3.2vw, 56px); }
+.core-shell.tv-mode button, .core-shell.tv-mode summary { min-height: 56px; }
+.core-shell .dvr-rail { flex-direction: row; justify-content: flex-start; }
+.core-shell .dvr-rail nav button { text-align: center; }
+body:has(.core-shell), .core-shell { font-family: "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif; }
+.core-shell .my-nav-date { margin-left: auto; color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.core-shell .dvr-more { margin-left: 0; }
+@media (max-width: 700px) {
+  .core-shell .my-nav-date { display: none; }
+  .core-shell .dvr-rail .dvr-more { margin-left: auto; }
+}
+.core-shell.tv-mode .dvr-rail nav button, .core-shell.tv-mode .dvr-more summary { font-size: 19px; }
+/* Keep station and programme cards in one aligned track, even when a title wraps. */
+
+@media (max-width: 700px) {
+  .core-shell main { scroll-padding-bottom: 84px; }
+  .core-shell :focus-visible { scroll-margin-bottom: 84px; }
+}
+.core-shell .series-panel { margin-block: 24px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.core-shell .series-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
+.core-shell .series-panel > summary::after, .core-shell .series-edit > summary::after { content: "+"; margin-inline-start: auto; color: var(--muted); }
+.core-shell .series-panel[open] > summary::after, .core-shell .series-edit[open] > summary::after { content: "−"; }
+.series-count { font-size: .85rem; color: var(--muted); }
+.series-list { display: grid; gap: 8px; padding-block: 0 12px; }
+.series-card { border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); padding: 12px; min-width: 0; }
+.series-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 4px 12px; }
+.series-heading h3, .series-heading p { margin: 0; overflow-wrap: anywhere; }
+.series-heading p { color: var(--muted); font-size: .9em; }
+.series-controls { display: flex; align-items: start; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; }
+.series-edit { min-width: 0; }
+.series-edit[open] { flex-basis: 100%; }
+.core-shell .series-edit > summary { display: flex; align-items: center; gap: 10px; list-style: none; padding-inline: 10px; }
+.series-edit fieldset { margin: 0; padding: 0; border: 0; }
+@media (max-width: 700px) {
+  .core-shell .series-panel { margin-block: 16px; padding-inline: 10px; }
+  .series-card { padding: 10px; }
+}
+.core-shell .library-more, .core-shell .my-advanced-settings { min-width: 0; }
+.core-shell .library-more > summary, .core-shell .my-advanced-settings > summary { color: var(--muted); font-weight: 650; padding-inline: 8px; }
+.library-more[open] { flex-basis: 100%; }
+.library-more > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.my-advanced-settings { margin-block: 16px; max-width: 1050px; border: 1px solid var(--line); border-radius: 12px; padding-inline: 12px; }
+.recording-adjustments { margin-block: 8px; }
+.core-shell .recording-adjustments > summary { color: var(--muted); }
+
+.core-shell .core-library { max-width: 1050px; margin-inline: auto; }
+.core-shell .my-section-tabs { max-width: 1050px; margin: 0 auto 16px; }
+.library-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-bottom: 14px; }
+.library-tools .library-search { flex: 1 1 320px; margin: 0; }
+.library-row-details h2 { margin-top: 0; }
+.library-row-details .library-status { margin-block: 4px 6px; }
+@media (max-width: 700px) {
+  .core-shell .my-section-tabs button { flex: 1; }
+  .library-tools .library-search input { flex-basis: 140px; }
+}
+.core-shell .library-header { align-items: center; margin-bottom: 12px; }
+.core-shell .library-header h1 { margin: 0; }
+.core-shell .library-utility { background: transparent; border-color: transparent; color: var(--muted); }
+.library-secondary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.library-status-filter { margin: 0; min-width: min(100%, 150px); }
+.library-status-filter select { margin: 4px 0 0; min-height: 44px; }
+.core-shell .library-row { padding: 14px; }
+@media (max-width: 700px) {
+  .core-shell .my-section-tabs { margin-bottom: 10px; }
+  .core-shell .core-library .core-empty { padding-top: 12px; }
+}
+.library-manage-dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--paper); color: var(--ink); }
+.library-manage-dialog::backdrop { background: rgb(4 14 33 / 78%); }
+.library-manage-dialog header, .library-manage-dialog > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.library-manage-dialog header { justify-content: space-between; margin-bottom: 12px; }
+.library-manage-dialog h3 { margin: 0; overflow-wrap: anywhere; }
+
+.library-section { font-size: 18px; margin: 18px 0 4px; color: #fbbf24; }
+.library-row[data-attention] { opacity: .78; }
+.library-gap { color: #fbbf24; }
+.library-more { justify-self: start; margin-top: 6px; padding: 4px 10px; font-size: 13px; }
+
+/* Channels page */
+.my-channels .my-hint { color: var(--muted); }
+.my-station-group { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+.my-station-group h2 { margin: 0 0 4px; }
+.my-station h3 { font-size: 15px; margin: 10px 0 4px; color: var(--muted); }
+.my-copies { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.my-copies > li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.my-copies > li p { margin: 4px 0 8px; }
+.my-copy-off { opacity: .7; }
+.my-copy-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.my-badge { align-self: center; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.my-feed-history { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+
+/* Channels page: the Plex list */
+.my-station > .core-actions { margin-top: 6px; }
+.my-plex { margin-top: 16px; }
+.my-plex, .my-scan { border-top: 1px solid var(--line); padding: 12px 0; }
+.my-plex-list { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
+.my-plex-list > li { display: flex; align-items: center; gap: 8px; }
+.my-plex-list > li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Scheduled: clash warnings and disk room */
+.my-outlook { max-width: 1050px; margin-inline: auto; display: grid; gap: 8px; margin-bottom: 12px; }
+.my-outlook-warn { border: 1px solid #fbbf24; border-radius: 10px; padding: 10px 12px; }
+.my-outlook-warn p, .my-outlook-warn ul, .my-outlook-note ul { margin: 4px 0; }
+.my-outlook-disk { color: var(--muted); margin: 0; }
+
+/* Time-grid guide */
+
+/* Saved: watched recordings already in Plex */
+.my-cleanup { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.my-care { margin: 0 0 16px; }
+.core-shell .my-cleanup, .core-shell .my-flags { width: 100%; max-width: 1050px; margin-inline: auto; }
+.my-flags { margin-bottom: 16px; }
+.my-cleanup ul { padding-left: 18px; display: grid; gap: 6px; }
+
+/* Channels: matches for channels without TV listings */
+.my-guide-matches { margin: 1rem 0; }
+.my-guide-matches ul { list-style: none; padding: 0; margin: 0.75rem 0; }
+.my-guide-matches li { padding: 0.75rem 0; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); overflow-wrap: anywhere; }

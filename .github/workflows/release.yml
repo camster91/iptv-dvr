@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: tests
+    strategy:
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: packaging/build.sh ${{ matrix.rid }} "${GITHUB_REF_NAME#v}"
+      - if: matrix.rid == 'win-x64'
+        run: packaging/windows/installer.sh "${GITHUB_REF_NAME#v}"
+      - name: Does the download start?
+        # osx-x64 is built on Apple silicon, which may not have what is needed to run it.
+        if: matrix.rid != 'osx-x64'
+        run: |
+          python3 --version >/dev/null 2>&1 && py=python3 || py=python
+          "$py" packaging/try.py dist/work/${{ matrix.rid }}/iptv-dvr
+      - name: Does the installer install, work and clean up?
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: |
+          $app = "$env:RUNNER_TEMP\installed"
+          $setup = (Get-Item dist\iptv-dvr-*-setup.exe).FullName
+          $run = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/DIR=$app" -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "The installer ended with $($run.ExitCode)." }
+          python packaging\try.py $app
+          if ($LASTEXITCODE -ne 0) { throw 'The installed DVR does not work.' }
+          $run = Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait -PassThru
+          for ($i = 0; $i -lt 30 -and (Test-Path "$app\Dvr.Host.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$app\Dvr.Host.exe") { throw 'Removing the app left it in place.' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.rid }}
+          path: dist/iptv-dvr-*
+          if-no-files-found: error
+
+  docker:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/iptv-dvr
+          # "latest" follows normal versions only, not ones like 1.2.0-beta.
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+            REPOSITORY=${{ github.repository }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  release:
+    needs: [build, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files
+          sha256sum iptv-dvr-* > SHA256SUMS
+          [[ $GITHUB_REF_NAME == *-* ]] && kind=--prerelease || kind=
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --generate-notes $kind iptv-dvr-* SHA256SUMS

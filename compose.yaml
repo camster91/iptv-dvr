@@ -1,0 +1,16 @@
+services:
+  iptv-dvr:
+    image: ghcr.io/camster91/iptv-dvr:latest # or: build: .
+    container_name: iptv-dvr
+    restart: unless-stopped # also needed for the Restart button in Settings
+    logging: # Docker keeps its own copy of the log, without a limit unless told
+      options: {max-size: 10m, max-file: "3"}
+    environment:
+      PUID: "1000" # the user the recordings should belong to; "id" shows yours
+      PGID: "1000"
+      TZ: Etc/UTC # your time zone, for example Europe/Amsterdam
+    ports:
+      - "18743:18743"
+    volumes:
+      - ./config:/config
+      - ./media:/media # recordings; a Plex folder can go in here too, such as /media/plex
